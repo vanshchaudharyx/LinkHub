@@ -5,11 +5,12 @@ const DEFAULT_EXPIRES_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 const getCookieOptions = () => {
   const isProd = process.env.NODE_ENV === 'production';
+  const sameSite = process.env.COOKIE_SAME_SITE || (isProd ? 'none' : 'lax');
 
   return {
     httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? 'strict' : 'lax',
+    secure: isProd || sameSite === 'none',
+    sameSite,
     path: '/',
     maxAge: DEFAULT_EXPIRES_MS,
   };
