@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   ExternalLink,
   LayoutDashboard,
+  Link2,
   LogOut,
   UserCog,
 } from 'lucide-react';
@@ -12,6 +13,7 @@ import Button from '../common/Button';
 
 const navItems = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/dashboard/links', label: 'Links', icon: Link2, end: false },
   { to: '/dashboard/settings', label: 'Profile Settings', icon: UserCog, end: false },
 ];
 

@@ -62,6 +62,17 @@ const Navbar = () => {
                 Dashboard
               </Link>
               <Link
+                to="/dashboard/links"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive('/dashboard/links')
+                    ? 'bg-violet-50 text-violet-700'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Link2 className="h-4 w-4" aria-hidden="true" />
+                Links
+              </Link>
+              <Link
                 to="/dashboard/settings"
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   isActive('/dashboard/settings')
@@ -134,6 +145,14 @@ const Navbar = () => {
               >
                 <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                 Dashboard
+              </Link>
+              <Link
+                to="/dashboard/links"
+                onClick={closeMenu}
+                className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-violet-50 hover:text-violet-700"
+              >
+                <Link2 className="h-4 w-4" aria-hidden="true" />
+                Links
               </Link>
               <Link
                 to="/dashboard/settings"

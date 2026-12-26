@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BarChart3,
@@ -7,15 +7,37 @@ import {
   ExternalLink,
   Link2,
   Mail,
+  Plus,
   UserCog,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { getLinks } from '../services/linkService';
 import Avatar from '../components/common/Avatar';
 import Button from '../components/common/Button';
 
 const DashboardOverviewPage = () => {
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
+  const [stats, setStats] = useState({ total: null, active: null });
+
+  useEffect(() => {
+    let cancelled = false;
+    getLinks()
+      .then((res) => {
+        if (cancelled) return;
+        const list = res.data?.links || [];
+        setStats({
+          total: list.length,
+          active: list.filter((l) => l.isActive).length,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setStats({ total: null, active: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const username = user?.username || '';
   const publicPath = `/${username}`;
@@ -126,7 +148,7 @@ const DashboardOverviewPage = () => {
 
       {/* Link Statistics Placeholder & Account Info */}
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Link Stats Placeholder (no invented numbers) */}
+        {/* Link Stats (real data from GET /api/links) */}
         <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
@@ -136,24 +158,31 @@ const DashboardOverviewPage = () => {
               <h2 className="text-sm font-bold text-slate-900">
                 Link Statistics
               </h2>
-              <p className="text-xs text-slate-500">Placeholder — Module 6</p>
+              <p className="text-xs text-slate-500">Live from your account</p>
             </div>
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3.5">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
               <p className="text-xs font-medium text-slate-500">Total Links</p>
-              <p className="mt-1 text-lg font-bold text-slate-400">—</p>
+              <p className="mt-1 text-2xl font-bold text-slate-900">
+                {stats.total ?? '—'}
+              </p>
             </div>
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3.5">
-              <p className="text-xs font-medium text-slate-500">Active Links</p>
-              <p className="mt-1 text-lg font-bold text-slate-400">—</p>
+            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-3.5">
+              <p className="text-xs font-medium text-emerald-700">Active Links</p>
+              <p className="mt-1 text-2xl font-bold text-emerald-700">
+                {stats.active ?? '—'}
+              </p>
             </div>
           </div>
 
-          <p className="mt-4 text-xs text-slate-500">
-            Real-time link counts will appear here once link management is enabled in Module 6.
-          </p>
+          <Link
+            to="/dashboard/links"
+            className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-violet-700 hover:underline"
+          >
+            Manage links →
+          </Link>
         </section>
 
         {/* Account Information */}
@@ -187,22 +216,22 @@ const DashboardOverviewPage = () => {
         </section>
       </div>
 
-      {/* Empty State for Link Management (Module 6) */}
+      {/* Quick CTA for Link Management */}
       <section className="rounded-2xl border border-dashed border-violet-200 bg-white p-8 text-center shadow-sm">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-600">
           <Link2 className="h-6 w-6" aria-hidden="true" />
         </div>
         <h2 className="mt-4 text-base font-bold text-slate-900">
-          Link Management Coming Next
+          {stats.total === 0 ? 'Add Your First Link' : 'Manage Your Links'}
         </h2>
         <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-500">
-          In Module 6, you&apos;ll be able to add, edit, delete, reorder, and toggle
-          links directly from this dashboard. For now, customize your profile in
-          Profile Settings.
+          Add, edit, delete, reorder, and enable or disable links directly from
+          your Links page.
         </p>
-        <Link to="/dashboard/settings" className="mt-5 inline-block">
-          <Button variant="secondary" size="sm">
-            Go to Profile Settings
+        <Link to="/dashboard/links" className="mt-5 inline-block">
+          <Button size="sm">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            {stats.total === 0 ? 'Go to My Links & Add One' : 'Open My Links'}
           </Button>
         </Link>
       </section>
